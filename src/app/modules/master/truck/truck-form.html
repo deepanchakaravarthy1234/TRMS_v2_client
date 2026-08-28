@@ -1,0 +1,364 @@
+<!--
+  Mirrors the legacy Master > Truck > Add screen: two tabs, a two-column body with right-aligned
+  labels, and the Additional Properties / Engine Options split. Field order matches the old form
+  top to bottom so muscle memory carries over.
+-->
+<form class="truck-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+  <!-- Same header block as the Truck list screen, so the two pages share one heading style. -->
+  <header class="head">
+    <div>
+      <h1 class="head__title">Truck Master</h1>
+      <p class="head__sub">{{ isEdit() ? 'Editing an existing truck' : 'Adding a new truck' }}</p>
+    </div>
+  </header>
+
+  @if (loadError(); as message) {
+    <p class="load-error" role="alert">{{ message }}</p>
+  }
+
+  <trms-panel [title]="isEdit() ? 'Edit Truck' : 'Add Truck'">
+
+  <div class="tabs" role="tablist" aria-label="Truck record sections">
+    <button type="button" role="tab" class="tab"
+            [class.on]="activeTab() === 'details'"
+            [attr.aria-selected]="activeTab() === 'details'"
+            (click)="activeTab.set('details')">
+      Truck<br />Details
+    </button>
+    <button type="button" role="tab" class="tab"
+            [class.on]="activeTab() === 'contract'"
+            [attr.aria-selected]="activeTab() === 'contract'"
+            (click)="activeTab.set('contract')">
+      Contract
+    </button>
+  </div>
+
+  <div class="sheet">
+
+    <!-- ------------------------------------------------------ Truck Details -->
+    <div class="pane" [hidden]="activeTab() !== 'details'">
+
+      <div class="cols">
+        <!-- left column -->
+        <div class="col">
+          <div class="row">
+            <label for="company">Company</label>
+            <div class="ctl">
+              <select id="company" formControlName="company">
+                <option value="">--Select--</option>
+                @for (option of lookups().companies; track option.id) {
+                  <option [value]="option.id">{{ option.text }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="model">Model<span class="req">*</span></label>
+            <div class="ctl">
+              <input id="model" formControlName="model" [attr.aria-invalid]="invalid('model')" />
+              @if (invalid('model')) { <p class="err">Model is required.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="licensePlate">Plate No.<span class="req">*</span></label>
+            <div class="ctl">
+              <input id="licensePlate" formControlName="licensePlate" autocapitalize="characters"
+                     [attr.aria-invalid]="invalid('licensePlate')" />
+              @if (invalid('licensePlate')) { <p class="err">Plate number is required.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="truckRegNo">Registration No.(VIN)<span class="req">*</span></label>
+            <div class="ctl">
+              <input id="truckRegNo" formControlName="truckRegNo" autocapitalize="characters"
+                     [attr.aria-invalid]="invalid('truckRegNo')" />
+              @if (invalid('truckRegNo')) { <p class="err">Registration number is required.</p> }
+              <p class="hint">Must be unique across the fleet.</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="tag">Tag</label>
+            <div class="ctl"><input id="tag" formControlName="tag" /></div>
+          </div>
+
+          <div class="row">
+            <label for="chassisNo">Chassis Number</label>
+            <div class="ctl"><input id="chassisNo" formControlName="chassisNo" /></div>
+          </div>
+
+          <div class="row">
+            <label for="truckAvgSpeed">Average Speed</label>
+            <div class="ctl unit">
+              <input id="truckAvgSpeed" class="num" formControlName="truckAvgSpeed"
+                     inputmode="decimal" placeholder="0.00"
+                     [attr.aria-invalid]="invalid('truckAvgSpeed')" />
+              <span class="suffix">Km/hr</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="isActive">Active</label>
+            <div class="ctl">
+              <input id="isActive" type="checkbox" class="chk" formControlName="isActive" />
+            </div>
+          </div>
+        </div>
+
+        <!-- right column -->
+        <div class="col">
+          <!--
+            The legacy screen shows a truck photo here. No such asset exists in this project yet,
+            so this is drawn inline - a broken <img> would read worse than an illustration.
+            Swap in a real photo when one is available.
+          -->
+          <div class="hero" aria-hidden="true">
+            <svg viewBox="0 0 240 110" role="img">
+              <rect x="86" y="26" width="132" height="46" rx="4" class="bed" />
+              <path d="M16 72V44c0-3 2-5 5-5h30l20-13h11v46z" class="cab" />
+              <rect x="24" y="34" width="26" height="15" rx="2" class="glass" />
+              <rect x="12" y="72" width="212" height="7" rx="3" class="chassis" />
+              <circle cx="52" cy="86" r="13" class="tyre" />
+              <circle cx="52" cy="86" r="5" class="hub" />
+              <circle cx="168" cy="86" r="13" class="tyre" />
+              <circle cx="168" cy="86" r="5" class="hub" />
+              <circle cx="198" cy="86" r="13" class="tyre" />
+              <circle cx="198" cy="86" r="5" class="hub" />
+            </svg>
+          </div>
+
+          <div class="row">
+            <label for="modelYear">Model Year<span class="req">*</span></label>
+            <div class="ctl">
+              <input id="modelYear" formControlName="modelYear" inputmode="numeric" maxlength="4"
+                     [attr.aria-invalid]="invalid('modelYear')" />
+              @if (invalid('modelYear')) { <p class="err">Enter a four-digit year.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="lastOdometer">Last Odometer</label>
+            <div class="ctl">
+              <input id="lastOdometer" class="num" formControlName="lastOdometer"
+                     inputmode="decimal" placeholder="0.00"
+                     [attr.aria-invalid]="invalid('lastOdometer')" />
+              @if (invalid('lastOdometer')) { <p class="err">Numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="catalogValue">Catalog Value (VAT Incl.)</label>
+            <div class="ctl">
+              <input id="catalogValue" class="num" formControlName="catalogValue"
+                     inputmode="decimal" placeholder="0.00"
+                     [attr.aria-invalid]="invalid('catalogValue')" />
+              @if (invalid('catalogValue')) { <p class="err">Numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="residualValue">Residual Value</label>
+            <div class="ctl">
+              <input id="residualValue" class="num" formControlName="residualValue"
+                     inputmode="decimal" placeholder="0.00"
+                     [attr.aria-invalid]="invalid('residualValue')" />
+              @if (invalid('residualValue')) { <p class="err">Numbers only.</p> }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cols split">
+        <!-- Additional Properties -->
+        <div class="col">
+          <h2>Additional Properties</h2>
+
+          <div class="row">
+            <label for="seatsNo">Seats Number</label>
+            <div class="ctl">
+              <input id="seatsNo" formControlName="seatsNo" inputmode="numeric"
+                     [attr.aria-invalid]="invalid('seatsNo')" />
+              @if (invalid('seatsNo')) { <p class="err">Whole numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="doors">Doors Number</label>
+            <div class="ctl">
+              <input id="doors" formControlName="doors" inputmode="numeric"
+                     [attr.aria-invalid]="invalid('doors')" />
+              @if (invalid('doors')) { <p class="err">Whole numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="color">Color</label>
+            <div class="ctl"><input id="color" formControlName="color" /></div>
+          </div>
+
+          <div class="row">
+            <label for="currentDriverEmpId">Current Driver</label>
+            <div class="ctl">
+              <select id="currentDriverEmpId" formControlName="currentDriverEmpId"
+                      [disabled]="lookups().drivers.length === 0">
+                <option value="">--Select--</option>
+                @for (option of lookups().drivers; track option.id) {
+                  <option [value]="option.id">{{ option.text }}</option>
+                }
+              </select>
+              @if (lookups().drivers.length === 0) {
+                <p class="hint">Driver list needs hrms-service, which is not running yet.</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Engine Options -->
+        <div class="col">
+          <h2>Engine Options</h2>
+
+          <div class="row">
+            <label for="transmission">Transmission</label>
+            <div class="ctl">
+              <select id="transmission" formControlName="transmission">
+                <option value="">--Select--</option>
+                <option value="Manual">Manual</option>
+                <option value="Automatic">Automatic</option>
+                <option value="Semi-Automatic">Semi-Automatic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="fuelType">Fuel Type<span class="req">*</span></label>
+            <div class="ctl">
+              <select id="fuelType" formControlName="fuelType"
+                      [attr.aria-invalid]="invalid('fuelType')">
+                <option value="">--Select--</option>
+                @for (option of lookups().fuelTypes; track option.id) {
+                  <option [value]="option.id">{{ option.text }}</option>
+                }
+              </select>
+              @if (invalid('fuelType')) { <p class="err">Select a fuel type.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="horsepower">Horsepower</label>
+            <div class="ctl">
+              <input id="horsepower" class="num" formControlName="horsepower" inputmode="numeric"
+                     placeholder="0.00" [attr.aria-invalid]="invalid('horsepower')" />
+              @if (invalid('horsepower')) { <p class="err">Whole numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="horsepowerTaxation">Horsepower (Taxation)</label>
+            <div class="ctl">
+              <input id="horsepowerTaxation" class="num" formControlName="horsepowerTaxation"
+                     inputmode="numeric" placeholder="0.00"
+                     [attr.aria-invalid]="invalid('horsepowerTaxation')" />
+              @if (invalid('horsepowerTaxation')) { <p class="err">Whole numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="power">Power</label>
+            <div class="ctl"><input id="power" formControlName="power" placeholder="331 kW" /></div>
+          </div>
+
+          <div class="row">
+            <label for="emissions">Emissions</label>
+            <div class="ctl"><input id="emissions" formControlName="emissions" placeholder="Euro 5" /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------------- Contract -->
+    <div class="pane" [hidden]="activeTab() !== 'contract'" [formGroup]="contractForm">
+      <p class="pane-note">
+        Optional. Fill this in only if the truck was bought or leased under a contract — leaving it
+        blank saves the truck with no contract record.
+      </p>
+
+      <div class="cols">
+        <div class="col">
+          <div class="row">
+            <label for="ctype">Contract Type</label>
+            <div class="ctl">
+              <select id="ctype" formControlName="type">
+                <option value="">--Select--</option>
+                <option value="PURCHASE">Purchase</option>
+                <option value="LEASE">Lease</option>
+                <option value="RENTAL">Rental</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="codometer">Odometer at Creation</label>
+            <div class="ctl">
+              <input id="codometer" class="num" formControlName="odometerAtCreation"
+                     inputmode="decimal" placeholder="0.00"
+                     [attr.aria-invalid]="contractInvalid('odometerAtCreation')" />
+              @if (contractInvalid('odometerAtCreation')) { <p class="err">Numbers only.</p> }
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="ccontractor">Contractor</label>
+            <div class="ctl"><input id="ccontractor" formControlName="contractor" /></div>
+          </div>
+
+          <div class="row">
+            <label for="cref">Contract Ref</label>
+            <div class="ctl"><input id="cref" formControlName="contractRef" /></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="row">
+            <label for="cinvoice">Invoice Date</label>
+            <div class="ctl"><input id="cinvoice" type="date" formControlName="invoiceDate" /></div>
+          </div>
+
+          <div class="row">
+            <label for="chandover">Handover Date</label>
+            <div class="ctl"><input id="chandover" type="date" formControlName="handoverDate" /></div>
+          </div>
+
+          <div class="row">
+            <label for="cvendor">Vendor</label>
+            <div class="ctl">
+              <select id="cvendor" formControlName="vendor"
+                      [disabled]="lookups().vendors.length === 0">
+                <option value="">--Select--</option>
+                @for (option of lookups().vendors; track option.id) {
+                  <option [value]="option.id">{{ option.text }}</option>
+                }
+              </select>
+              @if (lookups().vendors.length === 0) {
+                <p class="hint">Vendor list needs procurement-service, which is not built yet.</p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+    <div class="actions">
+      <button type="button" class="btn" (click)="cancel()">Cancel</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit() ? 'Update Truck' : 'Save Truck' }}
+      </button>
+    </div>
+
+  </trms-panel>
+</form>

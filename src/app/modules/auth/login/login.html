@@ -1,0 +1,186 @@
+<div class="auth">
+  <div class="card">
+
+    <!-- Left panel: the real photo, full-bleed within its half, with a
+         bottom gradient overlay carrying the headline — matching the
+         reference's split-card composition exactly. No CSS truck, no
+         extra decoration: the photo is the only visual here. -->
+    <section class="visual" aria-hidden="true">
+      <div class="visual__scrim"></div>
+      <div class="visual__copy">
+        <h2>Digitally Connected<br>Fleet Platform</h2>
+        <p>Increase efficiency, reduce costs, and boost visibility across your fleet.</p>
+      </div>
+    </section>
+
+    <!-- Right panel: the sign-in form. -->
+    <section class="panel">
+      <div class="panel__inner">
+
+        <div class="brand">
+          <span class="brand__mark">T</span>
+        </div>
+
+        <h1>Sign in to TRMS</h1>
+        <p class="sub">Access your fleet dashboard to manage trips, drivers, and operations.</p>
+
+        @if (errorMessage(); as message) {
+          <p class="alert" role="alert">{{ message }}</p>
+        }
+
+        @if (!mfaChallenge()) {
+          <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="field">
+              <label for="username">Username or email</label>
+              <input
+                id="username"
+                type="text"
+                formControlName="username"
+                autocomplete="username"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="j.mwangi&#64;trms-fleet.com"
+                [attr.aria-invalid]="invalid('username')"
+              />
+              @if (invalid('username')) {
+                <small class="field__error">Enter your username.</small>
+              }
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                [attr.aria-invalid]="invalid('password')"
+              />
+              @if (invalid('password')) {
+                <small class="field__error">Enter your password.</small>
+              }
+            </div>
+
+            <div class="formrow">
+              <label class="check">
+                <input type="checkbox" formControlName="remember" />
+                Keep me signed in
+              </label>
+              <a class="link" href="#" onclick="return false">Forgot password?</a>
+            </div>
+
+            <button class="cta" type="submit" [disabled]="formState() === 'submitting'">
+              @switch (formState()) {
+                @case ('submitting') {
+                  <span class="cta__spinner" aria-hidden="true"></span>
+                  <span>Signing in&hellip;</span>
+                }
+                @case ('success') {
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                       stroke="currentColor" stroke-width="3"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12.5 9.5 18 20 6.5"/>
+                  </svg>
+                  <span>Signed in</span>
+                }
+                @default {
+                  <span>Continue</span>
+                }
+              }
+            </button>
+          </form>
+
+          <!-- Federated sign-in. Microsoft goes to the backend's real SAML entry point;
+               Google renders disabled because safeenBT implements no OAuth2 client for it
+               (see SSO_PROVIDERS). Disabled rather than hidden, so the option reads as
+               pending configuration instead of vanishing — and cannot 404 on click. -->
+          <div class="divider"><span>or continue with</span></div>
+
+          <div class="sso">
+            @for (provider of ssoProviders; track provider.id) {
+              <button
+                type="button"
+                class="sso__btn"
+                [disabled]="!provider.enabled || !!ssoPending()"
+                [attr.title]="provider.disabledReason ?? null"
+                [attr.aria-describedby]="provider.enabled ? null : 'sso-note-' + provider.id"
+                (click)="signInWithSso(provider)"
+              >
+                @if (ssoPending() === provider.id) {
+                  <span class="sso__spinner" aria-hidden="true"></span>
+                } @else if (provider.id === 'google') {
+                  <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
+                    <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62Z"/>
+                    <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.81.54-1.85.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.95v2.33A9 9 0 0 0 9 18Z"/>
+                    <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.95A9 9 0 0 0 0 9c0 1.45.35 2.83.95 4.03l3-2.33Z"/>
+                    <path fill="#EA4335" d="M9 3.58c1.32 0 2.51.46 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .95 4.97l3 2.33C4.66 5.17 6.65 3.58 9 3.58Z"/>
+                  </svg>
+                } @else {
+                  <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
+                    <rect x="1" y="1" width="7.5" height="7.5" fill="#F25022"/>
+                    <rect x="9.5" y="1" width="7.5" height="7.5" fill="#7FBA00"/>
+                    <rect x="1" y="9.5" width="7.5" height="7.5" fill="#00A4EF"/>
+                    <rect x="9.5" y="9.5" width="7.5" height="7.5" fill="#FFB900"/>
+                  </svg>
+                }
+                <span>{{ provider.label }}</span>
+              </button>
+            }
+          </div>
+
+          @for (provider of ssoProviders; track provider.id) {
+            @if (!provider.enabled) {
+              <p class="sso__note" [id]="'sso-note-' + provider.id">{{ provider.disabledReason }}</p>
+            }
+          }
+        } @else {
+          <!-- MFA step: the account requires a second factor. jwtauth-service's /login already
+               validated the password and issued a short-lived mfaToken; this posts the
+               authenticator code to /mfa-verify to complete the session. -->
+          <form class="form" [formGroup]="mfaForm" (ngSubmit)="submitMfa()" novalidate>
+            <div class="field">
+              <label for="mfaCode">Verification code</label>
+              <input
+                id="mfaCode"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                placeholder="123456"
+                formControlName="code"
+              />
+              <small class="field__hint">Enter the 6-digit code from your authenticator app.</small>
+            </div>
+
+            <button class="cta" type="submit" [disabled]="formState() === 'submitting'">
+              @switch (formState()) {
+                @case ('submitting') {
+                  <span class="cta__spinner" aria-hidden="true"></span>
+                  <span>Verifying&hellip;</span>
+                }
+                @case ('success') {
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+                       stroke="currentColor" stroke-width="3"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12.5 9.5 18 20 6.5"/>
+                  </svg>
+                  <span>Signed in</span>
+                }
+                @default {
+                  <span>Verify</span>
+                }
+              }
+            </button>
+
+            <button type="button" class="link linkbtn" (click)="cancelMfa()">
+              Back to sign in
+            </button>
+          </form>
+        }
+
+      </div>
+    </section>
+
+  </div>
+</div>

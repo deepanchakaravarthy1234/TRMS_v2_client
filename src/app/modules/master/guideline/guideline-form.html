@@ -1,0 +1,339 @@
+<!--
+  Mirrors the legacy Master > Guideline Values > Add screen: 5 tabs (Guideline Values, Fuel
+  Consumption, Mileage, MRG, Road User). Same two-column, right-aligned-label layout as every other
+  form this session (see truck-form.html) so the whole Master module reads as one application.
+-->
+<div class="guideline-form">
+
+  <header class="head">
+    <div>
+      <h1 class="head__title">Guideline Values</h1>
+      <p class="head__sub">{{ isEdit() ? 'Editing an existing guideline value' : 'Adding a new guideline value' }}</p>
+    </div>
+  </header>
+
+  @if (loadError(); as message) {
+    <p class="load-error" role="alert">{{ message }}</p>
+  }
+
+  <trms-panel [title]="isEdit() ? 'Edit Guideline Value' : 'Add Guideline Value'">
+
+    <div class="tabs" role="tablist" aria-label="Guideline value sections">
+      <button type="button" role="tab" class="tab" [class.on]="activeTab() === 'header'"
+              [attr.aria-selected]="activeTab() === 'header'" (click)="activeTab.set('header')">
+        Guideline<br />Values
+      </button>
+      <button type="button" role="tab" class="tab" [class.on]="activeTab() === 'fuel'"
+              [attr.aria-selected]="activeTab() === 'fuel'" (click)="activeTab.set('fuel')">
+        Fuel<br />Consumption
+      </button>
+      <button type="button" role="tab" class="tab" [class.on]="activeTab() === 'mileage'"
+              [attr.aria-selected]="activeTab() === 'mileage'" (click)="activeTab.set('mileage')">
+        Mileage
+      </button>
+      <button type="button" role="tab" class="tab" [class.on]="activeTab() === 'mrg'"
+              [attr.aria-selected]="activeTab() === 'mrg'" (click)="activeTab.set('mrg')">
+        MRG
+      </button>
+      <button type="button" role="tab" class="tab" [class.on]="activeTab() === 'roadUser'"
+              [attr.aria-selected]="activeTab() === 'roadUser'" (click)="activeTab.set('roadUser')">
+        Road User
+      </button>
+    </div>
+
+    <div class="sheet">
+
+      <!-- ----------------------------------------------------- Guideline Values -->
+      <div class="pane" [hidden]="activeTab() !== 'header'" [formGroup]="headerForm">
+        <div class="cols">
+          <div class="col">
+            <div class="row">
+              <label for="fromLocation">From Location<span class="req">*</span></label>
+              <div class="ctl">
+                <select id="fromLocation" formControlName="fromLocation"
+                        [attr.aria-invalid]="invalid('header', 'fromLocation')">
+                  <option value="">--Select--</option>
+                  @for (option of locations(); track option.id) {
+                    <option [value]="option.id">{{ option.text }}</option>
+                  }
+                </select>
+                @if (invalid('header', 'fromLocation')) { <p class="err">From Location is required.</p> }
+              </div>
+            </div>
+
+            <div class="row">
+              <label for="toLocation">To Location<span class="req">*</span></label>
+              <div class="ctl">
+                <select id="toLocation" formControlName="toLocation"
+                        [attr.aria-invalid]="invalid('header', 'toLocation')">
+                  <option value="">--Select--</option>
+                  @for (option of locations(); track option.id) {
+                    <option [value]="option.id">{{ option.text }}</option>
+                  }
+                </select>
+                @if (invalid('header', 'toLocation')) { <p class="err">To Location is required.</p> }
+              </div>
+            </div>
+          </div>
+
+          <div class="col">
+            <div class="row">
+              <label for="breakevenRate">Breakeven Rate<span class="req">*</span></label>
+              <div class="ctl">
+                <input id="breakevenRate" class="num" formControlName="breakevenRate" inputmode="decimal"
+                       placeholder="0.00" [attr.aria-invalid]="invalid('header', 'breakevenRate')" />
+                @if (invalid('header', 'breakevenRate')) { <p class="err">Numbers only.</p> }
+              </div>
+            </div>
+
+            <div class="row">
+              <label for="breakevenMielage">Breakeven Mileage<span class="req">*</span></label>
+              <div class="ctl">
+                <input id="breakevenMielage" class="num" formControlName="breakevenMielage" inputmode="decimal"
+                       placeholder="0.00" [attr.aria-invalid]="invalid('header', 'breakevenMielage')" />
+                @if (invalid('header', 'breakevenMielage')) { <p class="err">Numbers only.</p> }
+              </div>
+            </div>
+
+            <div class="row">
+              <label for="breakevenNoOfDays">Breakeven No. of Days<span class="req">*</span></label>
+              <div class="ctl">
+                <input id="breakevenNoOfDays" class="num" formControlName="breakevenNoOfDays" inputmode="numeric"
+                       [attr.aria-invalid]="invalid('header', 'breakevenNoOfDays')" />
+                @if (invalid('header', 'breakevenNoOfDays')) { <p class="err">Whole numbers only.</p> }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" (click)="cancel()">Cancel</button>
+          <button type="button" class="btn btn--primary" [disabled]="savingHeader()" (click)="saveHeader()">
+            {{ savingHeader() ? 'Saving…' : isEdit() || hasHeader() ? 'Update' : 'Save & Continue' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- --------------------------------------------------------- Fuel Consumption -->
+      <div class="pane" [hidden]="activeTab() !== 'fuel'">
+        @if (!hasHeader()) {
+          <p class="pane-note">Save the Guideline Values tab first.</p>
+        } @else {
+          <div class="cols" [formGroup]="fuelForm">
+            <div class="col">
+              <div class="row">
+                <label for="unit">Unit<span class="req">*</span></label>
+                <div class="ctl">
+                  <input id="unit" class="num" formControlName="unit" inputmode="decimal" placeholder="0.00"
+                         [attr.aria-invalid]="invalid('fuel', 'unit')" />
+                  @if (invalid('fuel', 'unit')) { <p class="err">Numbers only.</p> }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" [disabled]="savingFuel()" (click)="saveFuel()">
+              {{ savingFuel() ? 'Saving…' : 'Save' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- ---------------------------------------------------------------- Mileage -->
+      <div class="pane" [hidden]="activeTab() !== 'mileage'">
+        @if (!hasHeader()) {
+          <p class="pane-note">Save the Guideline Values tab first.</p>
+        } @else {
+          <div class="cols" [formGroup]="mileageForm">
+            <div class="col">
+              <div class="row">
+                <label for="mileageCost">Allowance / Cost<span class="req">*</span></label>
+                <div class="ctl">
+                  <input id="mileageCost" class="num" formControlName="cost" inputmode="decimal"
+                         placeholder="0.00" [attr.aria-invalid]="invalid('mileage', 'cost')" />
+                  @if (invalid('mileage', 'cost')) { <p class="err">Numbers only.</p> }
+                </div>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="row">
+                <label id="driversLabel">Drivers<span class="req">*</span></label>
+                <div class="ctl">
+                  <div class="checklist" role="group" aria-labelledby="driversLabel">
+                    @for (driver of drivers(); track driver.id) {
+                      <label class="checklist__item">
+                        <input type="checkbox" [checked]="driverChecked(driver.id)"
+                               (change)="toggleDriver(driver.id)" />
+                        {{ driver.text }}
+                      </label>
+                    } @empty {
+                      <p class="hint">No drivers found.</p>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" [disabled]="savingMileage()" (click)="saveMileage()">
+              {{ savingMileage() ? 'Saving…' : 'Save' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- -------------------------------------------------------------------- MRG -->
+      <div class="pane" [hidden]="activeTab() !== 'mrg'">
+        @if (!hasHeader()) {
+          <p class="pane-note">Save the Guideline Values tab first.</p>
+        } @else {
+          <p class="pane-note">
+            Minimum Rate Guidelines — weight-band rate matrix. Add a band, fill in its rates, then
+            save that band; each band saves independently.
+          </p>
+
+          <div class="bands">
+            @for (bandGroup of mrgBands.controls; track $index; let i = $index) {
+              <div class="band" [formGroup]="bandGroup">
+                <button type="button" class="band__summary" (click)="toggleExpanded(i)">
+                  <span class="band__cat">{{ bandGroup.getRawValue().custType }}</span>
+                  <span>{{ bandGroup.getRawValue().fromWeight }}–{{ bandGroup.getRawValue().toWeight }} kg</span>
+                  <span>{{ bandGroup.getRawValue().fromDate }} – {{ bandGroup.getRawValue().toDate }}</span>
+                  <span class="band__chevron" [class.open]="expandedBandIndex() === i">&#8964;</span>
+                </button>
+
+                @if (expandedBandIndex() === i) {
+                  <div class="band__body">
+                    <div class="cols">
+                      <div class="col">
+                        <div class="row">
+                          <label [attr.for]="'custType' + i">Customer Category<span class="req">*</span></label>
+                          <div class="ctl">
+                            <select [id]="'custType' + i" formControlName="custType">
+                              @for (cat of customerCategories; track cat.id) {
+                                <option [value]="cat.id">{{ cat.text }}</option>
+                              }
+                            </select>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <label [attr.for]="'fromWeight' + i">From Weight<span class="req">*</span></label>
+                          <div class="ctl">
+                            <input [id]="'fromWeight' + i" class="num" formControlName="fromWeight" inputmode="numeric"
+                                   [attr.aria-invalid]="bandInvalid(i, 'fromWeight')" />
+                            @if (bandInvalid(i, 'fromWeight')) { <p class="err">Required.</p> }
+                          </div>
+                        </div>
+                        <div class="row">
+                          <label [attr.for]="'toWeight' + i">To Weight<span class="req">*</span></label>
+                          <div class="ctl">
+                            <input [id]="'toWeight' + i" class="num" formControlName="toWeight" inputmode="numeric"
+                                   [attr.aria-invalid]="bandInvalid(i, 'toWeight')" />
+                            @if (bandInvalid(i, 'toWeight')) { <p class="err">Required.</p> }
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col">
+                        <div class="row">
+                          <label [attr.for]="'fromDate' + i">From Date<span class="req">*</span></label>
+                          <div class="ctl">
+                            <input [id]="'fromDate' + i" type="date" formControlName="fromDate"
+                                   [attr.aria-invalid]="bandInvalid(i, 'fromDate')" />
+                          </div>
+                        </div>
+                        <div class="row">
+                          <label [attr.for]="'toDate' + i">To Date<span class="req">*</span></label>
+                          <div class="ctl">
+                            <input [id]="'toDate' + i" type="date" formControlName="toDate"
+                                   [attr.aria-invalid]="bandInvalid(i, 'toDate')" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <h2>Rate Matrix</h2>
+                    <div class="rate-grid">
+                      <span></span><span class="rate-grid__head">Floor</span><span class="rate-grid__head">Ceil</span>
+
+                      <label [attr.for]="'m20f' + i">M20</label>
+                      <input [id]="'m20f' + i" class="num" formControlName="m20FloorRate" inputmode="decimal" />
+                      <input class="num" formControlName="m20CeilRate" inputmode="decimal" />
+
+                      <label [attr.for]="'m40f' + i">M40</label>
+                      <input [id]="'m40f' + i" class="num" formControlName="m40FloorRate" inputmode="decimal" />
+                      <input class="num" formControlName="m40CeilRate" inputmode="decimal" />
+
+                      <label [attr.for]="'m45f' + i">M45</label>
+                      <input [id]="'m45f' + i" class="num" formControlName="m45FloorRate" inputmode="decimal" />
+                      <input class="num" formControlName="m45CeilRate" inputmode="decimal" />
+
+                      <label [attr.for]="'d20f' + i">D20</label>
+                      <input [id]="'d20f' + i" class="num" formControlName="d20FloorRate" inputmode="decimal" />
+                      <input class="num" formControlName="d20CeilRate" inputmode="decimal" />
+
+                      <label [attr.for]="'d40f' + i">D40</label>
+                      <input [id]="'d40f' + i" class="num" formControlName="d40FloorRate" inputmode="decimal" />
+                      <input class="num" formControlName="d40CeilRate" inputmode="decimal" />
+
+                      <label [attr.for]="'d45f' + i">D45</label>
+                      <input [id]="'d45f' + i" class="num" formControlName="d45FloorRate" inputmode="decimal" />
+                      <input class="num" formControlName="d45CeilRate" inputmode="decimal" />
+                    </div>
+
+                    <div class="actions">
+                      <button type="button" class="btn btn--danger" [disabled]="deletingBandIndex() === i"
+                              (click)="deleteBandRow(i)">
+                        {{ deletingBandIndex() === i ? 'Deleting…' : 'Delete Band' }}
+                      </button>
+                      <button type="button" class="btn btn--primary" [disabled]="savingBandIndex() === i"
+                              (click)="saveBandRow(i)">
+                        {{ savingBandIndex() === i ? 'Saving…' : 'Save Band' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="hint">No weight bands yet.</p>
+            }
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" (click)="addBandRow()">+ Add Weight Band</button>
+          </div>
+        }
+      </div>
+
+      <!-- ------------------------------------------------------------------ Road User -->
+      <div class="pane" [hidden]="activeTab() !== 'roadUser'">
+        @if (!hasHeader()) {
+          <p class="pane-note">Save the Guideline Values tab first.</p>
+        } @else {
+          <div class="cols" [formGroup]="roadUserForm">
+            <div class="col">
+              <div class="row">
+                <label for="roadUserCost">Allowance Cost<span class="req">*</span></label>
+                <div class="ctl">
+                  <input id="roadUserCost" class="num" formControlName="roadUserCost" inputmode="decimal"
+                         placeholder="0.00" [attr.aria-invalid]="invalid('roadUser', 'roadUserCost')" />
+                  @if (invalid('roadUser', 'roadUserCost')) { <p class="err">Numbers only.</p> }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" [disabled]="savingRoadUser()" (click)="saveRoadUser()">
+              {{ savingRoadUser() ? 'Saving…' : 'Save' }}
+            </button>
+          </div>
+        }
+      </div>
+
+    </div>
+
+  </trms-panel>
+</div>

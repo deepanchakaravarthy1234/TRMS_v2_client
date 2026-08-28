@@ -1,0 +1,82 @@
+// Shared layout for the full-page auth screens (sign in, change password).
+// Kept as a partial rather than in global styles so the generic class names
+// (.card, .field) stay scoped to the components that opt in.
+
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: var(--trms-bg);
+}
+
+.card {
+  width: min(24rem, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 2rem;
+  background: var(--trms-surface);
+  border: 1px solid var(--trms-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 28px rgb(15 30 45 / 8%);
+}
+
+.card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--trms-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--trms-accent);
+}
+
+.tenant {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--trms-muted);
+
+  code {
+    font-family: var(--trms-mono);
+    font-size: 0.95em;
+  }
+}
+
+.alert {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.35rem;
+  border-left: 3px solid var(--trms-danger);
+  background: var(--trms-danger-soft);
+  color: var(--trms-danger);
+  font-size: 0.88rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+}
+
+.field__error {
+  color: var(--trms-danger);
+  font-size: 0.78rem;
+}

@@ -1,0 +1,254 @@
+// Tyre Master form — same design system as truck-form.scss / guideline-form.scss: tabs, .sheet,
+// .cols/.row/.ctl grid, everything through --trms-* tokens. This file only adds the radio group
+// and the Repair Details row list.
+
+:host, .tyre-form {
+  display: block;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.head__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--trms-fg);
+}
+
+.head__sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--trms-muted);
+}
+
+.load-error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--trms-danger);
+  border-radius: var(--trms-radius);
+  background: var(--trms-danger-soft);
+  color: var(--trms-danger);
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------- tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: -1px;
+}
+
+.tab {
+  appearance: none;
+  border: 1px solid var(--trms-border);
+  border-bottom: none;
+  border-radius: var(--trms-radius) var(--trms-radius) 0 0;
+  padding: 0.55rem 1.4rem;
+  min-width: 104px;
+  background: var(--trms-surface-sunk);
+  color: var(--trms-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover { background: var(--trms-surface-hover); }
+
+  &.on {
+    background: var(--trms-accent);
+    border-color: var(--trms-accent);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+/* -------------------------------------------------------------------- sheet */
+.sheet {
+  border-top: 1px solid var(--trms-border);
+  padding: 1.4rem 0.2rem 0;
+}
+
+.pane[hidden] { display: none; }
+
+.pane-note {
+  margin: 0 0 1.4rem;
+  padding: 0.65rem 0.95rem;
+  border-left: 3px solid var(--trms-accent);
+  background: var(--trms-accent-soft);
+  color: var(--trms-muted);
+  font-size: 0.87rem;
+  max-width: 68ch;
+}
+
+/* ------------------------------------------------------------------ columns */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2.75rem;
+  align-items: start;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------- form rows */
+.row {
+  display: grid;
+  grid-template-columns: minmax(110px, 190px) minmax(0, 1fr);
+  align-items: start;
+  gap: 0 0.9rem;
+}
+
+.row > label {
+  padding-top: 0.48rem;
+  text-align: right;
+  font-size: 0.87rem;
+  color: var(--trms-muted);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.req {
+  color: var(--trms-danger);
+  margin-left: 2px;
+}
+
+.ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ctl input, .ctl select {
+  width: 100%;
+  padding: 0.42rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.ctl select { cursor: pointer; }
+
+.ctl :is(input, select)[aria-invalid='true'] {
+  border-color: var(--trms-danger);
+}
+
+input.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.err, .hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.err { color: var(--trms-danger); }
+.hint { color: var(--trms-muted); }
+
+/* ------------------------------------------------------------------- radio */
+.radio-group {
+  display: flex;
+  gap: 1.2rem;
+  padding-top: 0.42rem;
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--trms-fg);
+  cursor: pointer;
+
+  input { accent-color: var(--trms-accent); cursor: pointer; }
+}
+
+/* ------------------------------------------------------------ repair rows */
+.repairs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.repair-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.9rem;
+  border: 1px solid var(--trms-border);
+  border-radius: var(--trms-radius);
+  background: var(--trms-surface);
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .row > label {
+    text-align: left;
+    padding-top: 0;
+    font-weight: 600;
+  }
+}
+
+.repair-row__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1.4rem;
+}
+
+/* ----------------------------------------------------------------- actions */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--trms-border);
+}
+
+.btn--danger {
+  background: transparent;
+  border-color: var(--trms-border);
+  color: var(--trms-danger);
+
+  &:hover:not(:disabled) {
+    background: var(--trms-danger-soft);
+    border-color: var(--trms-danger);
+  }
+}
+
+/* ------------------------------------------------------------- narrow view */
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .repair-row { grid-template-columns: minmax(0, 1fr); }
+  .repair-row__actions { flex-direction: row; padding-top: 0.4rem; }
+}
+
+@media (max-width: 560px) {
+  .sheet { padding-top: 1.1rem; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .row > label { text-align: left; padding-top: 0; }
+  .actions .btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab { transition: none; }
+}

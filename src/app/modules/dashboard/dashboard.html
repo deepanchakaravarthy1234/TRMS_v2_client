@@ -1,0 +1,308 @@
+<div class="dash">
+
+  <!-- ═══════════════════════════════ welcome ═══════════════════════════════ -->
+
+  <header class="hero stagger" style="--i: 0">
+    <div class="hero__brand">
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <p class="hero__eyebrow">Fleet overview</p>
+      <h1 class="hero__title">
+        {{ greeting() }}@if (user(); as u) {, {{ u.name || u.empName || u.username }}}
+      </h1>
+      <p class="hero__sub">{{ today }}</p>
+
+      @if (usingMockData) {
+        <p class="hero__badge">
+          <span class="dot" aria-hidden="true"></span>
+          Sample data — backend endpoints pending
+        </p>
+      }
+    </div>
+
+    <!-- Two at-a-glance cards echoing the reference's profile/rate pair. -->
+    @if (metrics(); as m) {
+      <section class="glass hero__card">
+        <h2 class="card__title">Vehicle Status</h2>
+        <trms-donut-chart [slices]="m.vehicleStatus" centreCaption="vehicles tracked" />
+      </section>
+
+      <section class="glass hero__card">
+        <h2 class="card__title">Maintenance Overview</h2>
+        <trms-donut-chart [slices]="m.maintenance" centreCaption="units in programme" />
+      </section>
+    }
+  </header>
+
+  <!-- ══════════════════════════════ KPI tiles ═════════════════════════════ -->
+
+  @if (metrics(); as m) {
+    <section class="kpis" aria-label="Key metrics">
+      @for (kpi of m.kpis; track kpi.id; let i = $index) {
+        <div class="stagger" [style]="'--i: ' + (i + 1)">
+          <trms-kpi-card [metric]="kpi" [delay]="i * 70" />
+        </div>
+      }
+    </section>
+
+    <!-- ═════════════════════ fleet & trip analytics ═════════════════════ -->
+
+    <section class="grid grid--2-1">
+      <article class="glass stagger" style="--i: 9">
+        <header class="card__head">
+          <div>
+            <h2 class="card__title">Fleet Activity Trend</h2>
+            <p class="card__sub">Dispatched vs. completed, last 7 days</p>
+          </div>
+
+          <ul class="chartkey">
+            @for (s of m.fleetActivity; track s.name) {
+              <li><span class="chartkey__dot" [style.background]="s.color"></span>{{ s.name }}</li>
+            }
+          </ul>
+        </header>
+
+        <trms-area-chart [series]="m.fleetActivity" />
+      </article>
+
+      <article class="glass stagger" style="--i: 10">
+        <header class="card__head">
+          <div>
+            <h2 class="card__title">Driver &amp; Vehicle Utilisation</h2>
+            <p class="card__sub">Top assignments this week</p>
+          </div>
+        </header>
+
+        <trms-utilisation-bars [rows]="m.utilisation" />
+      </article>
+    </section>
+
+    <section class="grid grid--1-2">
+      <article class="glass stagger" style="--i: 11">
+        <header class="card__head">
+          <div>
+            <h2 class="card__title">Recent Activity</h2>
+            <p class="card__sub">Alerts and trip events</p>
+          </div>
+        </header>
+
+        <trms-activity-feed [items]="m.activity" />
+      </article>
+
+      <article class="glass stagger" style="--i: 12">
+        <header class="card__head">
+          <div>
+            <h2 class="card__title">Trip Statistics</h2>
+            <p class="card__sub">Completed trips per week</p>
+          </div>
+        </header>
+
+        <trms-bar-chart [series]="m.tripStatistics" />
+      </article>
+    </section>
+  }
+
+  <!-- ═══════════════════ legacy operational panels ════════════════════ -->
+  <!-- Ported column-for-column from dashboard.jsp, keeping the original role gating. -->
+
+  <section class="legacy">
+    <h2 class="legacy__heading">Operations</h2>
+
+    @if (showAccountPanels()) {
+      <trms-panel title="LOG Master" (refresh)="reloadLists()">
+        <trms-data-table [columns]="logMasterColumns" [rows]="logMaster()" />
+      </trms-panel>
+    }
+
+    @if (showOperationPanels()) {
+      <trms-panel title="Trucks available in next 48 hours" (refresh)="reloadLists()">
+        <trms-data-table [columns]="availableTruckColumns" [rows]="availableTrucks()" />
+      </trms-panel>
+    }
+
+    @if (showAccountPanels()) {
+      <trms-panel title="Pending to be Invoiced" (refresh)="reloadLists()">
+        <trms-data-table [columns]="pendingInvoiceColumns" [rows]="pendingInvoices()" />
+      </trms-panel>
+    }
+
+    @if (showOperationPanels()) {
+      <trms-panel title="Booking Without Trip Allocation" (refresh)="reloadLists()">
+        <trms-data-table
+          [columns]="unallocatedColumns"
+          [rows]="unallocatedBookings()"
+          [action]="unallocatedAction"
+          (actionClick)="assignBooking($event)"
+        />
+      </trms-panel>
+
+      <trms-panel title="Ongoing Trip With Current Status" (refresh)="reloadLists()">
+        <trms-data-table [columns]="ongoingTripColumns" [rows]="ongoingTrips()" />
+      </trms-panel>
+    }
+
+    @if (showDriverLookup()) {
+      <trms-panel title="Driver Trip/Truck Details">
+        <form class="driverform" [formGroup]="driverForm">
+          <label for="driver">Driver<span class="req">*</span></label>
+          <select id="driver" formControlName="driver">
+            <option value="">Select a driver</option>
+            @for (driver of drivers(); track driver.id) {
+              <option [value]="driver.id">{{ driver.text }}</option>
+            }
+          </select>
+        </form>
+
+        <div class="calendars">
+          @for (schedule of ['Driver Trip Schedule', 'Driver Truck Schedule']; track schedule) {
+            <section class="calendar">
+              <h3 class="calendar__caption">{{ schedule }}</h3>
+
+              <div class="calendar__bar">
+                <div class="calendar__nav">
+                  <button type="button" (click)="shiftMonth(-1)" aria-label="Previous month">&#8249;</button>
+                  <button type="button" (click)="shiftMonth(1)" aria-label="Next month">&#8250;</button>
+                  <button type="button" class="calendar__today" (click)="goToToday()">today</button>
+                </div>
+
+                <h4 class="calendar__month">{{ calendarTitle() }}</h4>
+
+                <div class="calendar__views">
+                  <button type="button" class="is-active">month</button>
+                  <button type="button">list</button>
+                </div>
+              </div>
+
+              <table class="calendar__grid">
+                <thead>
+                  <tr>
+                    @for (day of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; track day) {
+                      <th>{{ day }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (week of calendarWeeks(); track $index) {
+                    <tr>
+                      @for (day of week; track $index) {
+                        <td [class.is-outside]="!day.inMonth" [class.is-today]="day.isToday">
+                          <span>{{ day.date }}</span>
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          }
+        </div>
+      </trms-panel>
+    }
+
+    @if (showUtilisation()) {
+      <trms-panel title="Truck Utilization Summary(In Days)" (refresh)="reloadUtilisation()">
+        <div class="scroll">
+          <table class="pivot">
+            <thead>
+              <tr>
+                <th class="pivot__corner">STATUS</th>
+                @for (truck of utilisation().trucks; track truck) {
+                  <th>{{ truck }}</th>
+                }
+                <th>Grand Total</th>
+                <th>Percentage</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (status of statuses; track status.code; let i = $index) {
+                <tr>
+                  <th scope="row" class="pivot__status" [style.background]="status.color"
+                      [title]="status.label">
+                    {{ status.code }}
+                  </th>
+                  @for (truck of utilisation().trucks; track truck) {
+                    <td>{{ cell(truck, status.code) }}</td>
+                  }
+                  <td>{{ utilisationRowTotals()[i].total }}</td>
+                  <td>{{ utilisationRowTotals()[i].percentage }}%</td>
+                </tr>
+              }
+
+              <tr class="pivot__footer">
+                <th scope="row"></th>
+                @for (truck of utilisation().trucks; track truck) {
+                  <td>{{ truckTotal(truck) }}</td>
+                }
+                <td>{{ utilisationTotals().grand }}</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="chart">
+          <ul class="chart__legend">
+            @for (status of statuses; track status.code) {
+              <li><span class="swatch" [style.background]="status.color"></span>{{ status.code }}</li>
+            }
+          </ul>
+
+          @if (utilisation().trucks.length) {
+            <div class="chart__plot">
+              @for (truck of utilisation().trucks; track truck) {
+                <div class="chart__col">
+                  <!-- Stacked column, matching legacy's Highcharts `stacking: 'normal'`. -->
+                  <div class="chart__stack">
+                    <span class="chart__value">{{ truckTotal(truck) }}</span>
+                    @for (segment of stackFor(truck); track segment.code) {
+                      <div class="chart__seg"
+                           [style.height]="segment.height"
+                           [style.background]="segment.color"
+                           [title]="segment.code + ': ' + segment.value">
+                        <span class="chart__seglabel">{{ segment.value }}</span>
+                      </div>
+                    }
+                  </div>
+                  <span class="chart__label">{{ truck }}</span>
+                </div>
+              }
+            </div>
+          }
+        </figure>
+      </trms-panel>
+
+      <trms-panel title="Weekly Report">
+        <form class="weekly" [formGroup]="weeklyForm" (ngSubmit)="exportWeekly()" novalidate>
+          <div class="weekly__field">
+            <label for="year">Year<span class="req">*</span></label>
+            <select id="year" formControlName="year">
+              <option value="">Select</option>
+              @for (year of years; track year) {
+                <option [value]="year">{{ year }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="weekly__field">
+            <label for="week">Week<span class="req">*</span></label>
+            <select id="week" formControlName="week">
+              <option value="">Select</option>
+              @for (week of weeks; track week) {
+                <option [value]="week">{{ week }}</option>
+              }
+            </select>
+          </div>
+
+          <button type="submit" class="weekly__export">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/>
+            </svg>
+            Export Excel
+          </button>
+        </form>
+      </trms-panel>
+    }
+  </section>
+</div>

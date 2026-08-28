@@ -1,0 +1,138 @@
+<div class="shell">
+
+  <!-- Top bar: logo, module menus, user menu. -->
+  <header class="topbar">
+    <!-- The logo already reads "INTERAFRICA / HAULAGE SERVICES LIMITED", so it replaces the
+         mark-plus-text lockup rather than sitting beside it. -->
+    <a class="brand" routerLink="/" (click)="closeMenus()">
+      <img class="brand__logo"
+           src="/images/interafrica_inv.png"
+           alt="Inter Africa Haulage Services Limited"
+           width="88" height="44" />
+      <span class="brand__text">
+        <!-- <strong>INTERAFRICA</strong> -->
+        <strong>HAULAGE SERVICES LIMITED</strong>
+      </span>
+    </a>
+
+    <nav class="menus" aria-label="Modules">
+      <!-- <a
+        class="menus__item"
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenus()"
+      >Dashboard</a> -->
+
+      @for (menu of menus; track menu.label) {
+        @if (menu.children) {
+          <!-- Migrated module: real dropdown. -->
+          <div class="menus__group" [class.is-open]="openMenu() === menu.label">
+            <button
+              type="button"
+              class="menus__item"
+              [class.is-active]="isModuleActive(menu)"
+              [attr.aria-expanded]="openMenu() === menu.label"
+              (click)="toggleMenu(menu.label)"
+            >
+              {{ menu.label }}
+              <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor"
+                   stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+
+            @if (openMenu() === menu.label) {
+              <ul class="dropdown" role="menu">
+                @if (menu.route; as route) {
+                  <li role="none">
+                    <a role="menuitem" class="dropdown__item dropdown__item--overview"
+                       [routerLink]="route" (click)="closeMenus()">
+                      {{ menu.label }} overview
+                    </a>
+                  </li>
+                }
+                @for (child of menu.children; track child.label) {
+                  <li role="none">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="dropdown__item"
+                      [class.is-pending]="!child.route"
+                      (click)="openChild(child)"
+                    >
+                      {{ child.label }}
+                      @if (!child.route) {
+                        <span class="dropdown__tag"></span>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        } @else {
+          <!-- Not yet migrated: says so instead of linking into a route that does not exist. -->
+          <button type="button" class="menus__item" (click)="openPendingModule(menu.label)">
+            {{ menu.label }}
+            <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor"
+                 stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+        }
+      }
+    </nav>
+
+    <div class="user">
+      <span class="user__avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="3.6"/>
+          <path d="M4.5 20c1.4-3.6 4.2-5.6 7.5-5.6s6.1 2 7.5 5.6"/>
+        </svg>
+      </span>
+
+      @if (user(); as currentUser) {
+        <span class="user__name">
+          {{ (currentUser.name || currentUser.empName || currentUser.username) | uppercase }}
+        </span>
+      }
+
+      <button type="button" class="user__signout" (click)="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Click-away layer so an open dropdown closes on any outside click. -->
+  @if (openMenu() !== null) {
+    <div class="scrim" (click)="closeMenus()" aria-hidden="true"></div>
+  }
+
+  <div class="crumb">
+    <span>You are here</span>
+    <span aria-hidden="true">/</span>
+    <strong>{{ pageTitle() }}</strong>
+  </div>
+
+  <main class="shell__main">
+    <router-outlet />    
+  </main>
+
+  <footer class="footer">
+    &copy; {{ year }} Inter Africa Haulage Services | Powered by Paragon Dynamics Info Systems Pvt. Ltd.
+  </footer>
+
+  <div class="toasts" role="log" aria-live="polite">
+    @for (item of notificationService.notifications(); track item.id) {
+      <div class="toast" [class]="'toast--' + item.level">
+        <span>{{ item.message }}</span>
+        <button
+          type="button"
+          class="toast__close"     
+          aria-label="Dismiss notification"
+          (click)="notificationService.dismiss(item.id)"
+        >&times;</button>
+      </div>  
+    }
+  </div>
+</div>

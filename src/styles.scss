@@ -1,0 +1,164 @@
+/* =====================================================================
+   TRMS — global styles and design tokens
+
+   Component styles are scoped by Angular's emulated encapsulation, so
+   anything shared lives here as a custom property. Components read the
+   tokens and never hardcode a colour, which is what makes a later theme
+   change a one-file edit.
+   ===================================================================== */
+
+html {
+  /* Smooth in-page scrolling for anchor jumps between dashboard sections.
+     Native `scroll-behavior` is compositor-driven, so it stays smooth on low-end
+     machines where a JS scroll loop would stutter. */
+  scroll-behavior: smooth;
+  user-select: none;
+}
+
+/* Honour the OS setting — this is the one place it must be switched off globally,
+   since a smooth scroll is exactly the kind of motion that triggers discomfort. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+:root {
+  /* Cool slate neutrals — an instrument-panel palette, not a marketing one. */
+  --trms-bg: #f2f5f7;
+  --trms-surface: #ffffff;
+  --trms-surface-sunk: #e8edf1;
+  --trms-surface-hover: #eef2f5;
+  --trms-border: #d5dde3;
+
+  --trms-fg: #131b23;
+  --trms-muted: #5b6773;
+
+  --trms-accent: #0f5c6b;
+  --trms-accent-hover: #0c4a56;
+  --trms-accent-soft: #e2eef0;
+
+  --trms-danger: #9d2933;
+  --trms-danger-soft: #fae9ea;
+  --trms-success: #1c6b45;
+  --trms-success-soft: #e2f2ea;
+
+  --trms-sans: ui-sans-serif, "Segoe UI Variable Text", "Segoe UI", system-ui,
+    -apple-system, sans-serif;
+  --trms-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+
+  --trms-radius: 0.4rem;
+}
+
+/* TRMS renders in one palette, deliberately.
+ *
+ * There was a dark theme here that swapped every token above whenever the operating system was
+ * set to dark. It was removed: this is an internal operations system used side by side across a
+ * team, and screens that look different from one another - or different from the same screen on
+ * the next desk - cost more in confusion than a dark theme was worth.
+ *
+ * If a dark theme is ever wanted again, it belongs behind an explicit user setting rather than
+ * the OS preference, so nobody gets a different application than the person beside them. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--trms-bg);
+  color: var(--trms-fg);
+  font-family: var(--trms-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------ controls */
+
+input,
+select,
+textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--trms-border);
+  border-radius: 0.3rem;
+  background: var(--trms-surface);
+  color: inherit;
+  font: inherit;
+
+  &:disabled {
+    background: var(--trms-surface-sunk);
+    color: var(--trms-muted);
+    cursor: not-allowed;
+  }
+
+  /* Only flag a field the user has actually engaged with — Angular adds
+     .ng-invalid immediately, and colouring an untouched form red is hostile. */
+  &.ng-invalid.ng-touched {
+    border-color: var(--trms-danger);
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--trms-border);
+  border-radius: 0.3rem;
+  background: var(--trms-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover:not(:disabled) {
+    background: var(--trms-surface-hover);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn--primary {
+  background: var(--trms-accent);
+  border-color: var(--trms-accent);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--trms-accent-hover);
+    border-color: var(--trms-accent-hover);
+  }
+}
+
+/* Keyboard focus must stay visible — several components remove default
+   button borders, and without this they become untraversable. */
+:focus-visible {
+  outline: 2px solid var(--trms-accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

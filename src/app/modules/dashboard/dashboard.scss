@@ -1,0 +1,551 @@
+/* =====================================================================
+   TRMS Dashboard — glassmorphic enterprise design system.
+
+   Committed to a light theme: glass depends on this specific lavender-grey
+   ground, and every colour is painted explicitly rather than inherited, so
+   the page renders identically wherever it is mounted.
+   ===================================================================== */
+
+:host {
+  /* surfaces */
+  --glass:        rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-edge:   rgba(255, 255, 255, 0.9);
+  --hairline:     rgba(15, 23, 42, 0.06);
+
+  /* ink */
+  --ink:    #0f172a;
+  --muted:  #64748b;
+  --faint:  #94a3b8;
+
+  /* brand */
+  --primary: #3538f5;
+  --accent:  #f97316;
+
+  /* shadows — two layers: a tight contact shadow plus a wide soft one. */
+  --lift-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -12px rgba(15, 23, 42, 0.18);
+  --lift-2: 0 1px 2px rgba(15, 23, 42, 0.05), 0 20px 40px -16px rgba(15, 23, 42, 0.26);
+
+  --radius: 20px;
+
+  display: block;
+}
+
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 1.6vw, 1.35rem);
+}
+
+/* ---------------------------------------------------------- glass surface */
+
+.glass {
+  padding: clamp(1.1rem, 1.8vw, 1.5rem);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: var(--lift-1);
+  transition: box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass:hover { box-shadow: var(--lift-2); }
+
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.card__sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.chartkey {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+}
+
+.chartkey__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+
+/* ------------------------------------------------------------------ hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  align-items: stretch;
+}
+
+.hero__brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-height: 15rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: var(--radius);
+  /* The one saturated surface on the page — everything else stays quiet so this reads
+     as the anchor, exactly as the reference's blue panel does. */
+  background: linear-gradient(145deg, #4b4ef8 0%, #3538f5 45%, #2825d6 100%);
+  color: #fff;
+  box-shadow: 0 18px 38px -18px rgba(53, 56, 245, 0.7);
+}
+
+/* Soft radial highlight, echoing the reference's arc motif. */
+.hero__glow {
+  position: absolute;
+  top: -45%;
+  right: -25%;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.hero__glow::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.hero__eyebrow {
+  position: relative;
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.hero__title {
+  position: relative;
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.hero__sub {
+  position: relative;
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hero__badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  margin: 0.9rem 0 0;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.hero__badge .dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.28);
+}
+
+.hero__card { display: flex; flex-direction: column; }
+
+/* ------------------------------------------------------------------ KPIs */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.3vw, 1rem);
+}
+
+/* --------------------------------------------------------------- layouts */
+
+.grid { display: grid; gap: clamp(0.9rem, 1.6vw, 1.35rem); }
+
+.grid--2-1 { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+.grid--1-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+
+/* ---------------------------------------------------- entrance animation */
+
+/* Each element sets `--i` for its position; the delay staggers the cascade. */
+.stagger {
+  animation: enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------- legacy panels section */
+
+.legacy { margin-top: clamp(0.75rem, 2vw, 1.5rem); }
+
+.legacy__heading {
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.req { color: #dc2626; margin-left: 0.15rem; }
+
+.scroll { overflow-x: auto; }
+
+/* ------------------------------------------------------------ driver panel */
+
+.driverform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.25rem 0 1.4rem;
+
+  label { font-size: 0.85rem; color: var(--ink); }
+
+  select {
+    width: min(30rem, 60%);
+    padding: 0.55rem 0.7rem;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+}
+
+.calendars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.calendar__caption {
+  margin: 0 0 0.85rem;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.calendar__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.calendar__nav,
+.calendar__views { display: flex; gap: 0.25rem; }
+
+.calendar__nav button,
+.calendar__views button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #475569;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.16s ease;
+
+  &:hover { background: #fff; }
+}
+
+.calendar__today { color: var(--faint); }
+
+.calendar__views .is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.calendar__month {
+  margin: 0 auto;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.calendar__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    padding: 0.45rem;
+    border: 1px solid var(--hairline);
+    font-size: 0.74rem;
+    font-weight: 650;
+    color: var(--muted);
+  }
+
+  td {
+    height: 4.5rem;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid var(--hairline);
+    vertical-align: top;
+    text-align: right;
+    font-size: 0.78rem;
+    color: #475569;
+  }
+
+  .is-outside { color: #cbd5e1; }
+  .is-today { background: rgba(53, 56, 245, 0.07); }
+}
+
+/* ------------------------------------------------------- utilisation pivot */
+
+.pivot {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+
+  th, td {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-weight: 650;
+    color: var(--ink);
+    border-bottom: 2px solid rgba(15, 23, 42, 0.1);
+    text-align: left;
+  }
+}
+
+.pivot__corner { min-width: 5.5rem; }
+
+.pivot__status {
+  color: #fff;
+  font-weight: 700;
+  text-align: left;
+  /* The six status colours span pale blue to near-black, so white needs a shadow
+     to hold on the lighter ones. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.pivot__footer td { font-weight: 700; background: rgba(15, 23, 42, 0.03); }
+
+/* ------------------------------------------------------- utilisation chart */
+
+.chart { margin: 1.5rem 0 0; padding: 0; }
+
+.chart__legend {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+}
+
+.swatch { width: 1.4rem; height: 0.6rem; border-radius: 3px; }
+
+.chart__plot {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(0.5rem, 3vw, 2rem);
+  min-height: 15rem;
+  padding: 1.75rem 0.25rem 0;
+  border-bottom: 1px solid var(--hairline);
+  overflow-x: auto;
+}
+
+.chart__col {
+  flex: 1 0 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 15rem;
+}
+
+/* Stacked column: segments stack bottom-up, so the flex direction is reversed. */
+.chart__stack {
+  position: relative;
+  width: 100%;
+  max-width: 4.5rem;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  height: 100%;
+}
+
+.chart__seg {
+  width: 100%;
+  min-height: 2px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.chart__seg:last-child { border-radius: 6px 6px 0 0; }
+
+.chart__seglabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.chart__value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 0.25rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__label {
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------- weekly report */
+
+.weekly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.75rem 0 0.25rem;
+}
+
+.weekly__field {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  label { font-size: 0.85rem; color: var(--ink); }
+
+  select {
+    width: 12rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+}
+
+.weekly__export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+
+  &:hover { background: #1e293b; transform: translateY(-1px); }
+  &:active { transform: translateY(0); }
+}
+
+/* --------------------------------------------------------- responsive */
+
+@media (max-width: 1280px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* The brand panel spans the full first row once the cards wrap beneath it. */
+  .hero__brand { grid-column: 1 / -1; min-height: 12rem; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+  .grid--2-1,
+  .grid--1-2 { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendars { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .weekly__field { width: 100%; }
+  .weekly__field select { flex: 1; width: auto; }
+  .driverform { flex-direction: column; align-items: stretch; }
+  .driverform select { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger { animation: none; }
+  .glass, .weekly__export { transition: none; }
+  .weekly__export:hover { transform: none; }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

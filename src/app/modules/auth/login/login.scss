@@ -1,0 +1,461 @@
+/* =====================================================================
+   Sign-in — light split-card, matched to the reference: grey page ground,
+   centred white card, photo on the left half, form on the right.
+
+   This is a light-theme, single-look composition (not a dark theme with a
+   light variant) — the card, shadow and photo scrim are all tuned for one
+   ground colour. Colours are painted explicitly rather than taken from
+   app-level dark-theme tokens used elsewhere.
+   ===================================================================== */
+
+:host {
+  --page-bg: #eef1f3;
+  --card-bg: #ffffff;
+  --border: #e4e8eb;
+
+  --ink: #16202a;
+  --muted: #64707a;
+  --muted-soft: #98a3ab;
+
+  --navy: #0e1b2c;
+  --navy-lift: #17293f;
+
+  --orange: #f2681f;
+  --orange-lift: #ff8a45;
+  --orange-deep: #c8480f;
+
+  --font-sans: ui-sans-serif, "Segoe UI Variable Display", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  display: block;
+}
+
+.auth {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* Thin margin, not generous padding: the reference's card fills almost
+     the whole viewport, not a smaller card floating in a wide gutter. */
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  background: var(--page-bg);
+  font-family: var(--font-sans);
+  color: var(--ink);
+}
+
+.card {
+  width: 100%;
+  max-width: 92rem;
+  height: min(50rem, calc(100dvh - 3rem));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--card-bg);
+  box-shadow: 0 30px 70px rgba(16, 28, 40, 0.16), 0 2px 6px rgba(16, 28, 40, 0.06);
+}
+
+@media (max-width: 860px) {
+  /* minmax(0, 1fr), not bare 1fr: a plain 1fr track's automatic minimum is
+     content-based, so a single wide child (the oauth row, an unbroken
+     input) forces the whole card wider than the viewport instead of
+     shrinking to it. minmax(0, ...) removes that content-based floor. */
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    /* The desktop height is a fixed budget for two SIDE-BY-SIDE panels.
+       Stacked, the same two panels need much more vertical room than that
+       budget allows — height:auto lets it grow with content instead of
+       clipping the bottom of the form (the OAuth buttons were being cut
+       off entirely, not just visually: unreachable, not scrollable). */
+    height: auto;
+  }
+
+  .auth { padding: clamp(0.75rem, 3vw, 1.5rem); align-items: start; }
+}
+
+/* --------------------------------------------------------------- visual */
+
+.visual {
+  position: relative;
+  min-height: 16rem;
+  background-image: url('/images/login-hero.jpg');
+  background-size: cover;
+  /* The panel is taller/narrower than the source photo's 3:2 landscape
+     crop, and the truck itself sits left-of-centre in the frame (roughly
+     24–62% of the source width) — a plain "center" position would crop
+     the cab out entirely on a tall panel. 40% 62% keeps the truck's own
+     centre of mass in frame at every panel aspect ratio. */
+  background-position: 44% 80%;
+  background-repeat: no-repeat;
+  background-color: #0b1622; /* shows only if the asset fails to load */
+}
+
+.visual__scrim {
+  position: absolute;
+  inset: 0;
+  /* Darkens only the lower band that carries text, exactly like the
+     reference — the photo itself stays clear everywhere else. */
+  background: linear-gradient(to top, rgba(6, 14, 22, 0.92) 0%, rgba(6, 14, 22, 0.55) 28%, transparent 62%);
+}
+
+.visual__copy {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: clamp(2rem, 4vw, 3.25rem);
+  overflow-wrap: break-word;
+  color: #fff;
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    max-width: 28rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.84);
+  }
+}
+
+/* ---------------------------------------------------------------- panel */
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  /* Grid items default to min-width: auto (content-based), which is
+     exactly the trap fixed above for .card and .oauth. Same fix here. */
+  min-width: 0;
+}
+
+.panel__inner {
+  width: 100%;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  text-align: center;
+}
+
+.brand {
+  margin-bottom: 1.1rem;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 11px;
+  background: linear-gradient(150deg, var(--orange-lift), var(--orange-deep));
+  box-shadow: 0 10px 22px rgba(242, 104, 31, 0.3);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.panel h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.018em;
+}
+
+.sub {
+  margin: 0 0 2rem;
+  max-width: 24rem;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- form */
+
+.alert {
+  align-self: stretch;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  border-left: 3px solid #d64545;
+  background: #fdecec;
+  color: #a3312f;
+  font-size: 0.84rem;
+  text-align: left;
+}
+
+.form {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: left;
+
+  label {
+    font-size: 0.86rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  input {
+    width: 100%;
+    padding: 0.9rem 1.05rem;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #fbfcfd;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.98rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+
+    &::placeholder { color: var(--muted-soft); }
+
+    &:hover { border-color: #c9d1d7; }
+
+    &:focus {
+      outline: none;
+      border-color: var(--orange);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(242, 104, 31, 0.14);
+    }
+
+    &[aria-invalid="true"] { border-color: #d64545; }
+  }
+}
+
+.field__error { color: #c53737; font-size: 0.76rem; }
+
+.formrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.82rem;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    appearance: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid #c9d1d7;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+
+    &::after {
+      content: "";
+      width: 0.46rem;
+      height: 0.26rem;
+      border-left: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      rotate: -45deg;
+      translate: 0 -1px;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    &:checked {
+      background: var(--orange);
+      border-color: var(--orange);
+      &::after { opacity: 1; }
+    }
+  }
+}
+
+.link {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+
+  &:hover { color: var(--ink); border-bottom-color: var(--orange); }
+}
+
+/* CTA: solid dark navy, matching the reference's button exactly. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem 1rem;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--navy-lift), var(--navy));
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(14, 27, 44, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.15);
+    box-shadow: 0 14px 28px rgba(14, 27, 44, 0.28);
+  }
+
+  &:active:not(:disabled) { transform: translateY(0); }
+  &:disabled { cursor: not-allowed; opacity: 0.7; }
+}
+
+.cta__spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-top-color: #fff;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.field__hint {
+  color: var(--muted-soft);
+  font-size: 0.76rem;
+}
+
+/* ---------------------------------------------------------------- sso */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.35rem 0 1.1rem;
+  color: var(--muted-soft);
+  font-size: 0.74rem;
+
+  &::before, &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+}
+
+.sso {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.sso__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.8rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+
+  &:hover:not(:disabled) {
+    background: #f7f8f9;
+    border-color: #c9d1d7;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) { transform: translateY(0); }
+
+  /* Muted, not merely faded: the greyscale filter makes an unconfigured provider read as
+     deliberately unavailable rather than as a rendering glitch. */
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: #f4f6f7;
+
+    svg { filter: grayscale(1); }
+  }
+
+  svg { flex-shrink: 0; border-radius: 3px; }
+}
+
+.sso__note {
+  margin: 0.6rem 0 0;
+  text-align: center;
+  font-size: 0.73rem;
+  color: var(--muted-soft);
+  line-height: 1.4;
+}
+
+.sso__spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid rgba(20, 30, 40, 0.18);
+  border-top-color: var(--orange);
+  animation: spin 0.75s linear infinite;
+}
+
+/* Secondary text-only action under the MFA form — "Back to sign in". Deliberately not
+   styled like .link (an inline anchor); this is a block-level button of its own. */
+.linkbtn {
+  align-self: center;
+  margin-top: 0.2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:hover { color: var(--ink); }
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------- responsive */
+
+@media (max-width: 860px) {
+  .visual { min-height: 13rem; }
+}
+
+@media (max-width: 460px) {
+  .card { border-radius: 14px; }
+}
+
+@media (max-width: 420px) {
+  .sso { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta__spinner, .sso__spinner { animation: none; }
+  .sso__btn:hover:not(:disabled) { transform: none; }
+  * { transition-duration: 0.01ms !important; }
+}
