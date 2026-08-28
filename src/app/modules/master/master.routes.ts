@@ -146,4 +146,19 @@ export const MASTER_ROUTES: Routes = [
     loadComponent: () => import('./replacement/replacement-form').then((m) => m.ReplacementForm),
     title: 'Edit Reminder · TRMS',
   },
+  {
+    path: 'expense-type',
+    loadComponent: () => import('./expense-type/expense-type-list').then((m) => m.ExpenseTypeList),
+    title: 'Expense Type · TRMS',
+  },
+  {
+    path: 'expense-type/new',
+    loadComponent: () => import('./expense-type/expense-type-form').then((m) => m.ExpenseTypeForm),
+    title: 'Add Expense Type · TRMS',
+  },
+  {
+    path: 'expense-type/:id/edit',
+    loadComponent: () => import('./expense-type/expense-type-form').then((m) => m.ExpenseTypeForm),
+    title: 'Edit Expense Type · TRMS',
+  },
 ];

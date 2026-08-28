@@ -137,7 +137,7 @@ export class MasterHome {
     { label: 'Location Master', detail: 'Depots, ports and delivery points' },
     { label: 'Distance Master', detail: 'Route distances between locations' },
     { label: 'Commodity Master', detail: 'Cargo commodity types' },
-    { label: 'Expense Type', detail: 'Trip expense categories' },
+    { label: 'Expense Type', route: '/master/expense-type', detail: 'Trip expense categories' },
     { label: 'Asset Master', detail: 'Fixed asset register' },
     { label: 'Inventory / Items', detail: 'Parts and stock items' },
     { label: 'Lead Master', detail: 'Sales leads' },

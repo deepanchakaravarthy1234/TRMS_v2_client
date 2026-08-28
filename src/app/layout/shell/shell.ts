@@ -56,6 +56,7 @@ export class Shell {
         { label: 'Guideline Values', route: '/master/guideline' },
         { label: 'Replacement Planner', route: '/master/replacement' },
         { label: 'Tyre Master', route: '/master/tyre' },
+        { label: 'Expense Type', route: '/master/expense-type' },
         { label: 'Customer Master' },
         { label: 'Location Master' },
       ],
